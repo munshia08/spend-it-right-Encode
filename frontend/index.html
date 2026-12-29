@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spend It Right — Creator Campaign Co-Pilot</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            paper: '#F7F6F3',
+            ink: '#18181B',
+            muted: '#6B6B73',
+            line: '#E6E4DE',
+            tealbrand: '#0F766E',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F6F3;
+      color: #18181B;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .fade-in { animation: fadeIn 0.25s ease-out both; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .chevron { transform: rotate(180deg); }
+    .chevron { transition: transform 0.2s ease; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Calm Minimal Header -->
+  <header class="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-4xl items-center justify-between px-5 py-3.5">
+      <button id="home-btn" type="button" class="flex items-center gap-2.5 text-left focus:outline-none">
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-ink text-xs font-bold text-white">S</span>
+        <span class="leading-tight">
+          <span class="block text-sm font-semibold tracking-tight text-ink">Spend It Right</span>
+          <span class="block text-[11px] text-muted">EnCode · Live2.ai Co-Pilot</span>
+        </span>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <span id="as-of-pill" class="hidden rounded-full border border-line bg-white px-2.5 py-1 text-[11px] font-medium text-muted sm:inline-flex">
+          Cutoff: —
+        </span>
+        <span class="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-amber-800">
+          SIMULATED ₹ FEES
+        </span>
+        <button
+          id="open-validation-btn"
+          type="button"
+          class="rounded-full border border-line bg-white px-3 py-1 text-[11px] font-medium text-ink transition hover:border-ink/30 hover:bg-stone-50"
+        >
+          Model checks
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-4xl px-5 pb-24 pt-10">
+
+    <!-- Error Toast -->
+    <div id="error-banner" class="mb-6 hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"></div>
+
+    <!-- STAGE 1: Plain-Language Goal Entry (Zero Forms, Zero Filters) -->
+    <section id="goal-view" class="mx-auto max-w-2xl py-8 sm:py-14 fade-in">
+      <div class="mb-6 text-center">
+        <p class="mb-3 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-[11px] font-medium text-muted">
+          <span class="h-1.5 w-1.5 rounded-full bg-tealbrand"></span>
+          3 agents · 1 trained model · 0 invented numbers
+        </p>
+        <h1 class="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+          What campaign are we planning?
+        </h1>
+        <p class="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-muted sm:text-[15px]">
+          Describe your goal and budget in plain language. I will recommend who to back, how much to spend, what range of results to expect, and where the risks lie.
+        </p>
+      </div>
+
+      <form id="goal-form" class="rounded-2xl border border-line bg-white p-3 shadow-sm transition focus-within:border-ink/30 focus-within:shadow-md">
+        <textarea
+          id="goal-input"
+          rows="3"
+          placeholder="Example: We are launching a sunscreen for college students and we have ₹10,00,000"
+          class="w-full resize-none border-0 bg-transparent px-2.5 py-2 text-[15px] leading-relaxed text-ink placeholder:text-stone-400 focus:outline-none"
+          required
+        ></textarea>
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 px-2 pt-2.5">
+          <span class="text-[11px] text-muted">
+            Creator names are anonymized · ₹ fees and briefs are simulated
+          </span>
+          <button
+            id="goal-submit-btn"
+            type="submit"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-tealbrand px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Draft plan <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-5">
+        <p class="mb-2.5 text-center text-[11px] font-medium uppercase tracking-wider text-muted">Try an example brief</p>
+        <div id="example-briefs" class="flex flex-wrap justify-center gap-2">
+          <button type="button" data-brief="We are launching a sunscreen for college students and we have ₹10,00,000" class="rounded-full border border-line bg-white px-3.5 py-1.5 text-xs text-ink transition hover:border-tealbrand/50 hover:text-tealbrand">
+            Sunscreen for college students · ₹10,00,000
+          </button>
+          <button type="button" data-brief="We are launching wireless earbuds for young Indian creators, focus on reach, budget ₹8 lakh" class="rounded-full border border-line bg-white px-3.5 py-1.5 text-xs text-ink transition hover:border-tealbrand/50 hover:text-tealbrand">
+            Wireless earbuds (reach) · ₹8 lakh
+          </button>
+          <button type="button" data-brief="Launching an exam-prep app for college students focused on engagement with ₹12,00,000" class="rounded-full border border-line bg-white px-3.5 py-1.5 text-xs text-ink transition hover:border-tealbrand/50 hover:text-tealbrand">
+            Exam-prep app (engagement) · ₹12,00,000
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading Overlay (inside main flow) -->
+    <section id="loading-view" class="hidden py-20 text-center fade-in">
+      <div class="mx-auto mb-4 h-7 w-7 animate-spin rounded-full border-2 border-stone-300 border-t-tealbrand"></div>
+      <p id="loading-text" class="text-sm font-medium text-ink">Consulting Trend Scout, Influencer Intel, and Campaign Auditor…</p>
+      <p class="mt-1 text-xs text-muted">Computing calibrated [p10, p90] ranges and settling disagreements.</p>
+    </section>
+
+    <!-- STAGE 2: Unified Spending Plan View -->
+    <section id="plan-view" class="hidden space-y-6 fade-in">
+
+      <!-- Brief Context + Approval Control -->
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="min-w-0 flex-1">
+          <button id="edit-goal-btn" type="button" class="mb-1.5 inline-flex items-center gap-1 text-xs font-medium text-muted transition hover:text-ink">
+            ← New brief
+          </button>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 id="brief-heading" class="text-xl font-semibold tracking-tight text-ink sm:text-2xl"></h2>
+            <span id="revised-budget-pill" class="hidden rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-900 tabular-nums"></span>
+          </div>
+          <p id="brief-meta" class="mt-1 text-xs text-muted"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="approve-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-sm font-medium text-white transition hover:bg-stone-800"
+          >
+            Approve plan
+          </button>
+        </div>
+      </div>
+
+      <!-- Approval Confirmation Banner -->
+      <div id="approved-banner" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/90 px-5 py-4 fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold text-emerald-900">Plan approved and locked</p>
+            <p id="approved-detail" class="mt-0.5 text-xs text-emerald-800"></p>
+          </div>
+          <button
+            id="unlock-btn"
+            type="button"
+            class="rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-medium text-emerald-900 transition hover:bg-emerald-100/60"
+          >
+            Unlock to revise
+          </button>
+        </div>
+      </div>
+
+      <!-- Grounded Recommendation Card -->
+      <div class="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">Co-pilot recommendation</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="grounding-badge" class="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-medium text-teal-800">
+              Deterministic mode
+            </span>
+            <span class="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">
+              Simulated fees
+            </span>
+          </div>
+        </div>
+        <p id="executive-summary" class="text-[15px] leading-relaxed text-ink"></p>
+
+        <!-- Summary KPI Strip (4 calm blocks) -->
+        <div id="summary-strip" class="mt-5 grid grid-cols-2 gap-3 border-t border-stone-100 pt-5 sm:grid-cols-4">
+          <!-- populated by app.js -->
+        </div>
+      </div>
+
+      <!-- Interactive Pushback Bar -->
+      <div id="pushback-card" class="rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-5">
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <label for="revise-input" class="text-xs font-semibold text-ink">Push back or adjust this plan</label>
+          <span id="revise-hint" class="text-[11px] text-muted">Recomputes deterministically from the model</span>
+        </div>
+        <form id="revise-form" class="flex flex-col gap-2 sm:flex-row">
+          <input
+            id="revise-input"
+            type="text"
+            placeholder='Try "Cut the budget to ₹6,00,000" or "Why not Creator_012?"'
+            class="flex-1 rounded-xl border border-line bg-stone-50 px-3.5 py-2.5 text-sm text-ink placeholder:text-stone-400 focus:border-ink/40 focus:bg-white focus:outline-none"
+          />
+          <button
+            id="revise-btn"
+            type="submit"
+            class="inline-flex items-center justify-center rounded-xl bg-tealbrand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Update
+          </button>
+        </form>
+        <div class="mt-2.5 flex flex-wrap gap-1.5">
+          <button type="button" data-revise="Cut the budget to ₹6,00,000" class="revise-chip rounded-full border border-line bg-stone-50 px-3 py-1 text-[11px] text-ink transition hover:border-tealbrand/40 hover:bg-white">
+            Cut the budget to ₹6,00,000
+          </button>
+          <button type="button" data-revise="Why not Creator_012?" class="revise-chip rounded-full border border-line bg-stone-50 px-3 py-1 text-[11px] text-ink transition hover:border-tealbrand/40 hover:bg-white">
+            Why not Creator_012?
+          </button>
+          <button type="button" data-revise="Focus more on tutorials" class="revise-chip rounded-full border border-line bg-stone-50 px-3 py-1 text-[11px] text-ink transition hover:border-tealbrand/40 hover:bg-white">
+            Focus more on tutorials
+          </button>
+          <button type="button" data-revise="Allow flagged creators" class="revise-chip rounded-full border border-line bg-stone-50 px-3 py-1 text-[11px] text-ink transition hover:border-tealbrand/40 hover:bg-white">
+            Allow flagged (1 trial)
+          </button>
+          <button type="button" data-revise="Limit to 5 creators" class="revise-chip rounded-full border border-line bg-stone-50 px-3 py-1 text-[11px] text-ink transition hover:border-tealbrand/40 hover:bg-white">
+            Limit to 5 creators
+          </button>
+        </div>
+
+        <!-- Inline Diff / Creator Q&A Callout -->
+        <div id="revision-callout" class="mt-3 hidden rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-3 text-sm text-teal-950 fade-in"></div>
+      </div>
+
+      <!-- Recommended Creators -->
+      <div>
+        <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h3 class="text-base font-semibold tracking-tight text-ink">Recommended creators</h3>
+            <p class="text-xs text-muted">Each bar shows the calibrated 80% range (<span class="font-medium text-ink">p10</span> low → <span class="font-medium text-ink">p50</span> expected → <span class="font-medium text-ink">p90</span> high) scaled to this plan.</p>
+          </div>
+          <span id="creator-count-note" class="text-[11px] font-medium text-muted"></span>
+        </div>
+        <div id="allocations-list" class="space-y-3">
+          <!-- populated by app.js -->
+        </div>
+      </div>
+
+      <!-- Trade-offs, Agent Disagreements, Watchlist & Risks -->
+      <details id="tradeoffs-details" class="group rounded-2xl border border-line bg-white shadow-sm" open>
+        <summary class="flex cursor-pointer items-center justify-between px-5 py-4">
+          <div>
+            <h3 class="text-sm font-semibold text-ink">Trade-offs, disagreements &amp; what could prove this wrong</h3>
+            <p id="tradeoffs-subtitle" class="mt-0.5 text-xs text-muted"></p>
+          </div>
+          <svg class="chevron h-4 w-4 text-muted" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+          </svg>
+        </summary>
+        <div id="tradeoffs-body" class="space-y-6 border-t border-stone-100 px-5 py-5">
+          <!-- populated by app.js -->
+        </div>
+      </details>
+
+    </section>
+  </main>
+
+  <!-- Honest Model Checks Modal -->
+  <div id="validation-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 p-4 backdrop-blur-sm">
+    <div class="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line bg-white p-6 shadow-xl">
+      <div class="mb-4 flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-base font-semibold text-ink">Honest validation checks (held-out later posts)</h3>
+          <p class="mt-0.5 text-xs text-muted">Live metrics from <code>artifacts/validation_report.json</code> &amp; Day 2 capped backtest.</p>
+        </div>
+        <button id="close-validation-btn" type="button" class="rounded-lg border border-line px-2.5 py-1 text-xs text-muted hover:text-ink">
+          Close
+        </button>
+      </div>
+      <div id="validation-content" class="space-y-4 text-xs text-ink">
+        <p class="text-muted">Loading validation report…</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Environment & secrets
+.env
+*.env.local
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Raw data & private creator anonymization map (NEVER COMMIT)
+data/raw/
+data/private_map.json
+*.bak
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

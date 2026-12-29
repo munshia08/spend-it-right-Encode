@@ -1,0 +1,814 @@
+{
+  "model": "LightGBM Quantile Regression (p10/p50/p90) + Temporal Split CQR",
+  "dataset": "INvideos.csv (YouTube India Trending, anonymized)",
+  "split": {
+    "train_rows": "9658",
+    "calib_rows": "2229",
+    "test_rows": "2972",
+    "train_start": "2017-11-07 06:01:50",
+    "train_end": "2018-03-17 08:05:01",
+    "calib_start": "2018-03-17 08:06:58",
+    "calib_end": "2018-04-25 00:41:05",
+    "test_start": "2018-04-25 02:38:49",
+    "test_end": "2018-06-13 18:05:15"
+  },
+  "leakage_and_snapshot_disclosures": [
+    "All ML features use strictly prior posts (publish_time < current post timestamp).",
+    "views/likes/comment_count are recorded at each video's latest trending_date snapshot, not a fixed post-publish horizon.",
+    "Test set median hours_to_snapshot = 54.7 h.",
+    "INvideos.csv lacks true subscriber/follower counts; Check 4 compares against pre-test median views (reach proxy).",
+    "All \u20b9 fees in Check 4 are SIMULATED (is_simulated=true).",
+    "Trending survivorship bias: dataset only includes videos that reached YouTube India Trending."
+  ],
+  "check_1_temporal_split": {
+    "influencer_intel_lgbm": {
+      "mae_log": 0.5816,
+      "rmse_log": 0.7942,
+      "mae_views": 456842.0,
+      "smape_pct": 52.25,
+      "spearman_r": 0.7797
+    },
+    "by_history_bucket": {
+      "0_cold_start": {
+        "n": 17,
+        "mae_log": 1.3345,
+        "rmse_log": 1.6156,
+        "mae_views": 573412.0,
+        "smape_pct": 102.28,
+        "spearman_r": 0.5319,
+        "raw_80_coverage_pct": 58.82,
+        "cqr_80_coverage_pct": 64.71
+      },
+      "1_to_4_prior": {
+        "n": 228,
+        "mae_log": 0.7435,
+        "rmse_log": 0.9314,
+        "mae_views": 784838.0,
+        "smape_pct": 66.16,
+        "spearman_r": 0.7889,
+        "raw_80_coverage_pct": 73.68,
+        "cqr_80_coverage_pct": 77.19
+      },
+      "5_to_14_prior": {
+        "n": 666,
+        "mae_log": 0.6835,
+        "rmse_log": 0.8988,
+        "mae_views": 633620.0,
+        "smape_pct": 60.51,
+        "spearman_r": 0.7357,
+        "raw_80_coverage_pct": 74.62,
+        "cqr_80_coverage_pct": 78.98
+      },
+      "15_plus_prior": {
+        "n": 2061,
+        "mae_log": 0.5246,
+        "rmse_log": 0.7287,
+        "mae_views": 362471.0,
+        "smape_pct": 47.63,
+        "spearman_r": 0.7954,
+        "raw_80_coverage_pct": 73.9,
+        "cqr_80_coverage_pct": 79.96
+      }
+    },
+    "worst_categories_by_mae_log": [
+      {
+        "category": "Music",
+        "n": 247,
+        "mae_log": 1.0029
+      },
+      {
+        "category": "Film & Animation",
+        "n": 77,
+        "mae_log": 0.7703
+      },
+      {
+        "category": "Sports",
+        "n": 45,
+        "mae_log": 0.7246
+      },
+      {
+        "category": "News & Politics",
+        "n": 350,
+        "mae_log": 0.6456
+      },
+      {
+        "category": "Comedy",
+        "n": 223,
+        "mae_log": 0.5423
+      }
+    ],
+    "worst_5_misses": [
+      {
+        "post_id": "Post_14589",
+        "creator_id": "Creator_201",
+        "category": "Entertainment",
+        "prior_posts": 19,
+        "actual_views": 7594291,
+        "pred_p50_views": 138422,
+        "abs_err_log": 4.005
+      },
+      {
+        "post_id": "Post_12402",
+        "creator_id": "Creator_492",
+        "category": "Music",
+        "prior_posts": 50,
+        "actual_views": 178304,
+        "pred_p50_views": 5720165,
+        "abs_err_log": 3.468
+      },
+      {
+        "post_id": "Post_14693",
+        "creator_id": "Creator_295",
+        "category": "Film & Animation",
+        "prior_posts": 5,
+        "actual_views": 27696924,
+        "pred_p50_views": 887725,
+        "abs_err_log": 3.44
+      },
+      {
+        "post_id": "Post_12482",
+        "creator_id": "Creator_143",
+        "category": "Music",
+        "prior_posts": 15,
+        "actual_views": 29428,
+        "pred_p50_views": 722439,
+        "abs_err_log": 3.201
+      },
+      {
+        "post_id": "Post_14236",
+        "creator_id": "Creator_657",
+        "category": "Education",
+        "prior_posts": 8,
+        "actual_views": 781371,
+        "pred_p50_views": 34291,
+        "abs_err_log": 3.126
+      }
+    ]
+  },
+  "check_2_baselines": {
+    "full_test_n": 2972,
+    "influencer_intel_lgbm": {
+      "mae_log": 0.5816,
+      "rmse_log": 0.7942,
+      "mae_views": 456842.0,
+      "smape_pct": 52.25,
+      "spearman_r": 0.7797
+    },
+    "baseline_a_creator_recent_avg_5": {
+      "mae_log": 0.5998,
+      "rmse_log": 0.834,
+      "mae_views": 455228.0,
+      "smape_pct": 53.21,
+      "spearman_r": 0.7606
+    },
+    "delta_vs_baseline_a": {
+      "mae_log": -0.0182,
+      "rmse_log": -0.0398,
+      "smape_pct": -0.96,
+      "spearman_r": 0.0191
+    },
+    "baseline_b_llm": {
+      "sample_n": 40,
+      "mode": "offline_fallback_no_api_key",
+      "note": "GEMINI_API_KEY not set \u2014 ran deterministic offline fallback heuristic on exact same pre-post context. Add GEMINI_API_KEY to .env and re-run evaluate.py for live Gemini baseline.",
+      "baseline_b": {
+        "mae_log": 0.6204,
+        "rmse_log": 0.8146,
+        "mae_views": 535822.0,
+        "smape_pct": 56.2,
+        "spearman_r": 0.7788
+      },
+      "model_on_same_sample": {
+        "mae_log": 0.6,
+        "rmse_log": 0.7399,
+        "mae_views": 500650.0,
+        "smape_pct": 55.67,
+        "spearman_r": 0.7951
+      },
+      "baseline_a_on_same_sample": {
+        "mae_log": 0.6301,
+        "rmse_log": 0.8288,
+        "mae_views": 458389.0,
+        "smape_pct": 56.62,
+        "spearman_r": 0.7959
+      }
+    }
+  },
+  "check_3_interval_calibration": {
+    "target_coverage_pct": 80.0,
+    "raw_lgbm": {
+      "coverage_pct": 73.96,
+      "avg_width_log": 1.6585,
+      "median_p90_over_p10_ratio": 4.82,
+      "pinball_p10": 0.1302,
+      "pinball_p50": 0.2908,
+      "pinball_p90": 0.1385
+    },
+    "temporal_cqr_calibrated": {
+      "cqr_offset_log": 0.0948,
+      "coverage_pct": 79.44,
+      "avg_width_log": 1.8481,
+      "median_p90_over_p10_ratio": 5.83,
+      "pinball_p10": 0.1277,
+      "pinball_p50": 0.2908,
+      "pinball_p90": 0.1382
+    },
+    "by_history_bucket": {
+      "0_cold_start": {
+        "n": 17,
+        "mae_log": 1.3345,
+        "rmse_log": 1.6156,
+        "mae_views": 573412.0,
+        "smape_pct": 102.28,
+        "spearman_r": 0.5319,
+        "raw_80_coverage_pct": 58.82,
+        "cqr_80_coverage_pct": 64.71
+      },
+      "1_to_4_prior": {
+        "n": 228,
+        "mae_log": 0.7435,
+        "rmse_log": 0.9314,
+        "mae_views": 784838.0,
+        "smape_pct": 66.16,
+        "spearman_r": 0.7889,
+        "raw_80_coverage_pct": 73.68,
+        "cqr_80_coverage_pct": 77.19
+      },
+      "5_to_14_prior": {
+        "n": 666,
+        "mae_log": 0.6835,
+        "rmse_log": 0.8988,
+        "mae_views": 633620.0,
+        "smape_pct": 60.51,
+        "spearman_r": 0.7357,
+        "raw_80_coverage_pct": 74.62,
+        "cqr_80_coverage_pct": 78.98
+      },
+      "15_plus_prior": {
+        "n": 2061,
+        "mae_log": 0.5246,
+        "rmse_log": 0.7287,
+        "mae_views": 362471.0,
+        "smape_pct": 47.63,
+        "spearman_r": 0.7954,
+        "raw_80_coverage_pct": 73.9,
+        "cqr_80_coverage_pct": 79.96
+      }
+    }
+  },
+  "check_4_budget_backtest_10L": {
+    "note": "1-post-per-creator forward backtest on each creator's first held-out test post. Prices are SIMULATED (is_simulated=true). Because INvideos.csv lacks true subscriber counts, the comparison baseline ranks by pre-test median views (reach proxy).",
+    "eligible_creators_in_test": 392,
+    "max_budget_share_per_creator": 0.25,
+    "influencer_intel_plan": {
+      "creators_picked": 47,
+      "budget_inr_simulated": 1000000,
+      "spent_inr_simulated": 990000,
+      "unspent_inr_simulated": 10000,
+      "total_realized_views": 23151396,
+      "total_realized_engagement": 390483,
+      "realized_cpm_inr_simulated": 42.76,
+      "picks": [
+        {
+          "creator_id": "Creator_295",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 405542,
+          "pred_p10_views": 74743,
+          "pred_p90_views": 1859836,
+          "realized_views": 4941744,
+          "realized_engagement": 44839
+        },
+        {
+          "creator_id": "Creator_595",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 20000,
+          "pred_p50_views": 436224,
+          "pred_p10_views": 107916,
+          "pred_p90_views": 1410311,
+          "realized_views": 3563619,
+          "realized_engagement": 58030
+        },
+        {
+          "creator_id": "Creator_563",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 323219,
+          "pred_p10_views": 56753,
+          "pred_p90_views": 1202374,
+          "realized_views": 323905,
+          "realized_engagement": 1955
+        },
+        {
+          "creator_id": "Creator_564",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 30000,
+          "pred_p50_views": 595475,
+          "pred_p10_views": 53557,
+          "pred_p90_views": 2552160,
+          "realized_views": 1335358,
+          "realized_engagement": 2969
+        },
+        {
+          "creator_id": "Creator_171",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 25000,
+          "pred_p50_views": 490467,
+          "pred_p10_views": 55866,
+          "pred_p90_views": 2505564,
+          "realized_views": 56679,
+          "realized_engagement": 1201
+        },
+        {
+          "creator_id": "Creator_653",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 20000,
+          "pred_p50_views": 349119,
+          "pred_p10_views": 107137,
+          "pred_p90_views": 1580332,
+          "realized_views": 218020,
+          "realized_engagement": 10621
+        },
+        {
+          "creator_id": "Creator_270",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 267924,
+          "pred_p10_views": 52344,
+          "pred_p90_views": 2312819,
+          "realized_views": 557690,
+          "realized_engagement": 5499
+        },
+        {
+          "creator_id": "Creator_095",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 25000,
+          "pred_p50_views": 391976,
+          "pred_p10_views": 186661,
+          "pred_p90_views": 883698,
+          "realized_views": 692600,
+          "realized_engagement": 3359
+        },
+        {
+          "creator_id": "Creator_419",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 255616,
+          "pred_p10_views": 44330,
+          "pred_p90_views": 858198,
+          "realized_views": 52696,
+          "realized_engagement": 403
+        },
+        {
+          "creator_id": "Creator_684",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 30000,
+          "pred_p50_views": 518054,
+          "pred_p10_views": 52654,
+          "pred_p90_views": 1868445,
+          "realized_views": 769100,
+          "realized_engagement": 28509
+        },
+        {
+          "creator_id": "Creator_004",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 30000,
+          "pred_p50_views": 515777,
+          "pred_p10_views": 48654,
+          "pred_p90_views": 3358880,
+          "realized_views": 1470928,
+          "realized_engagement": 30017
+        },
+        {
+          "creator_id": "Creator_603",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 20000,
+          "pred_p50_views": 324680,
+          "pred_p10_views": 72698,
+          "pred_p90_views": 1281197,
+          "realized_views": 121426,
+          "realized_engagement": 786
+        },
+        {
+          "creator_id": "Creator_547",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 25000,
+          "pred_p50_views": 400355,
+          "pred_p10_views": 105645,
+          "pred_p90_views": 1995008,
+          "realized_views": 121582,
+          "realized_engagement": 4759
+        },
+        {
+          "creator_id": "Creator_570",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 30000,
+          "pred_p50_views": 477271,
+          "pred_p10_views": 49519,
+          "pred_p90_views": 2914635,
+          "realized_views": 37043,
+          "realized_engagement": 2405
+        },
+        {
+          "creator_id": "Creator_280",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 213333,
+          "pred_p10_views": 99745,
+          "pred_p90_views": 401616,
+          "realized_views": 382848,
+          "realized_engagement": 1274
+        },
+        {
+          "creator_id": "Creator_444",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 25000,
+          "pred_p50_views": 367472,
+          "pred_p10_views": 113902,
+          "pred_p90_views": 1058949,
+          "realized_views": 94207,
+          "realized_engagement": 5834
+        },
+        {
+          "creator_id": "Creator_281",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 20000,
+          "pred_p50_views": 286576,
+          "pred_p10_views": 66196,
+          "pred_p90_views": 883882,
+          "realized_views": 36272,
+          "realized_engagement": 812
+        },
+        {
+          "creator_id": "Creator_062",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 210022,
+          "pred_p10_views": 52865,
+          "pred_p90_views": 946506,
+          "realized_views": 41628,
+          "realized_engagement": 581
+        },
+        {
+          "creator_id": "Creator_131",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 208860,
+          "pred_p10_views": 53504,
+          "pred_p90_views": 573693,
+          "realized_views": 100098,
+          "realized_engagement": 4262
+        },
+        {
+          "creator_id": "Creator_343",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 209118,
+          "pred_p10_views": 51927,
+          "pred_p90_views": 856985,
+          "realized_views": 112622,
+          "realized_engagement": 1335
+        },
+        {
+          "creator_id": "Creator_109",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 210338,
+          "pred_p10_views": 44560,
+          "pred_p90_views": 1068747,
+          "realized_views": 313505,
+          "realized_engagement": 1862
+        },
+        {
+          "creator_id": "Creator_417",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 25000,
+          "pred_p50_views": 339282,
+          "pred_p10_views": 78200,
+          "pred_p90_views": 1188728,
+          "realized_views": 88494,
+          "realized_engagement": 618
+        },
+        {
+          "creator_id": "Creator_424",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 198985,
+          "pred_p10_views": 59655,
+          "pred_p90_views": 471789,
+          "realized_views": 1007486,
+          "realized_engagement": 5434
+        },
+        {
+          "creator_id": "Creator_134",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 20000,
+          "pred_p50_views": 263591,
+          "pred_p10_views": 63064,
+          "pred_p90_views": 1069544,
+          "realized_views": 206013,
+          "realized_engagement": 1282
+        },
+        {
+          "creator_id": "Creator_372",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 25000,
+          "pred_p50_views": 330374,
+          "pred_p10_views": 73321,
+          "pred_p90_views": 1054426,
+          "realized_views": 210850,
+          "realized_engagement": 2106
+        },
+        {
+          "creator_id": "Creator_099",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 190152,
+          "pred_p10_views": 63786,
+          "pred_p90_views": 1040525,
+          "realized_views": 180470,
+          "realized_engagement": 825
+        },
+        {
+          "creator_id": "Creator_674",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 20000,
+          "pred_p50_views": 234256,
+          "pred_p10_views": 141574,
+          "pred_p90_views": 402657,
+          "realized_views": 275930,
+          "realized_engagement": 506
+        },
+        {
+          "creator_id": "Creator_460",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 35000,
+          "pred_p50_views": 429824,
+          "pred_p10_views": 151141,
+          "pred_p90_views": 1166145,
+          "realized_views": 124820,
+          "realized_engagement": 2092
+        },
+        {
+          "creator_id": "Creator_378",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 175509,
+          "pred_p10_views": 86985,
+          "pred_p90_views": 288750,
+          "realized_views": 70224,
+          "realized_engagement": 245
+        },
+        {
+          "creator_id": "Creator_458",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 25000,
+          "pred_p50_views": 320831,
+          "pred_p10_views": 58805,
+          "pred_p90_views": 1111728,
+          "realized_views": 20027,
+          "realized_engagement": 389
+        },
+        {
+          "creator_id": "Creator_213",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 20000,
+          "pred_p50_views": 239531,
+          "pred_p10_views": 92314,
+          "pred_p90_views": 688745,
+          "realized_views": 146345,
+          "realized_engagement": 694
+        },
+        {
+          "creator_id": "Creator_599",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 187059,
+          "pred_p10_views": 40617,
+          "pred_p90_views": 939782,
+          "realized_views": 661153,
+          "realized_engagement": 845
+        },
+        {
+          "creator_id": "Creator_290",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 181088,
+          "pred_p10_views": 51646,
+          "pred_p90_views": 785250,
+          "realized_views": 313161,
+          "realized_engagement": 3146
+        },
+        {
+          "creator_id": "Creator_577",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 179492,
+          "pred_p10_views": 54738,
+          "pred_p90_views": 781343,
+          "realized_views": 210301,
+          "realized_engagement": 4033
+        },
+        {
+          "creator_id": "Creator_115",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 173197,
+          "pred_p10_views": 71721,
+          "pred_p90_views": 359615,
+          "realized_views": 221964,
+          "realized_engagement": 17842
+        },
+        {
+          "creator_id": "Creator_227",
+          "tier_simulated": "Macro",
+          "fee_inr_simulated": 95000,
+          "pred_p50_views": 1049966,
+          "pred_p10_views": 571284,
+          "pred_p90_views": 1415899,
+          "realized_views": 1287615,
+          "realized_engagement": 96536
+        },
+        {
+          "creator_id": "Creator_671",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 20000,
+          "pred_p50_views": 221785,
+          "pred_p10_views": 106373,
+          "pred_p90_views": 901320,
+          "realized_views": 186974,
+          "realized_engagement": 8161
+        },
+        {
+          "creator_id": "Creator_316",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 164826,
+          "pred_p10_views": 83712,
+          "pred_p90_views": 303516,
+          "realized_views": 153251,
+          "realized_engagement": 577
+        },
+        {
+          "creator_id": "Creator_619",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 20000,
+          "pred_p50_views": 240980,
+          "pred_p10_views": 46911,
+          "pred_p90_views": 1247816,
+          "realized_views": 257868,
+          "realized_engagement": 2743
+        },
+        {
+          "creator_id": "Creator_401",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 165605,
+          "pred_p10_views": 79910,
+          "pred_p90_views": 389479,
+          "realized_views": 220563,
+          "realized_engagement": 13957
+        },
+        {
+          "creator_id": "Creator_077",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 169519,
+          "pred_p10_views": 62787,
+          "pred_p90_views": 701564,
+          "realized_views": 914310,
+          "realized_engagement": 5561
+        },
+        {
+          "creator_id": "Creator_217",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 173164,
+          "pred_p10_views": 49913,
+          "pred_p90_views": 1069625,
+          "realized_views": 143005,
+          "realized_engagement": 8033
+        },
+        {
+          "creator_id": "Creator_130",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 172343,
+          "pred_p10_views": 46027,
+          "pred_p90_views": 733853,
+          "realized_views": 117510,
+          "realized_engagement": 682
+        },
+        {
+          "creator_id": "Creator_026",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 169951,
+          "pred_p10_views": 50718,
+          "pred_p90_views": 727632,
+          "realized_views": 226183,
+          "realized_engagement": 858
+        },
+        {
+          "creator_id": "Creator_278",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 173483,
+          "pred_p10_views": 39161,
+          "pred_p90_views": 1043884,
+          "realized_views": 357021,
+          "realized_engagement": 1197
+        },
+        {
+          "creator_id": "Creator_559",
+          "tier_simulated": "Micro",
+          "fee_inr_simulated": 15000,
+          "pred_p50_views": 172841,
+          "pred_p10_views": 41023,
+          "pred_p90_views": 515466,
+          "realized_views": 54585,
+          "realized_engagement": 356
+        },
+        {
+          "creator_id": "Creator_236",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 25000,
+          "pred_p50_views": 252247,
+          "pred_p10_views": 151945,
+          "pred_p90_views": 439162,
+          "realized_views": 151703,
+          "realized_engagement": 453
+        }
+      ]
+    },
+    "top_followed_proxy_plan": {
+      "creators_picked": 5,
+      "budget_inr_simulated": 1000000,
+      "spent_inr_simulated": 1000000,
+      "unspent_inr_simulated": 0,
+      "total_realized_views": 19298146,
+      "total_realized_engagement": 392170,
+      "realized_cpm_inr_simulated": 51.82,
+      "picks": [
+        {
+          "creator_id": "Creator_294",
+          "tier_simulated": "Macro",
+          "fee_inr_simulated": 215000,
+          "pred_p50_views": 1116518,
+          "pred_p10_views": 332991,
+          "pred_p90_views": 2673419,
+          "realized_views": 2508823,
+          "realized_engagement": 24440
+        },
+        {
+          "creator_id": "Creator_484",
+          "tier_simulated": "Macro",
+          "fee_inr_simulated": 250000,
+          "pred_p50_views": 895549,
+          "pred_p10_views": 212684,
+          "pred_p90_views": 3127369,
+          "realized_views": 241259,
+          "realized_engagement": 3336
+        },
+        {
+          "creator_id": "Creator_537",
+          "tier_simulated": "Macro",
+          "fee_inr_simulated": 250000,
+          "pred_p50_views": 1156211,
+          "pred_p10_views": 386361,
+          "pred_p90_views": 2404773,
+          "realized_views": 2338579,
+          "realized_engagement": 13392
+        },
+        {
+          "creator_id": "Creator_177",
+          "tier_simulated": "Macro",
+          "fee_inr_simulated": 235000,
+          "pred_p50_views": 1007882,
+          "pred_p10_views": 316820,
+          "pred_p90_views": 3337582,
+          "realized_views": 6811862,
+          "realized_engagement": 137628
+        },
+        {
+          "creator_id": "Creator_679",
+          "tier_simulated": "Mid",
+          "fee_inr_simulated": 50000,
+          "pred_p50_views": 418957,
+          "pred_p10_views": 111325,
+          "pred_p90_views": 2032459,
+          "realized_views": 7397623,
+          "realized_engagement": 213374
+        }
+      ]
+    },
+    "comparison": {
+      "views_diff_vs_baseline": 3853250,
+      "views_lift_pct_vs_baseline": 19.97,
+      "engagement_diff_vs_baseline": -1687,
+      "engagement_lift_pct_vs_baseline": -0.43,
+      "cpm_delta_inr_simulated": -9.06,
+      "model_beat_baseline_on_views": true
+    }
+  }
+}

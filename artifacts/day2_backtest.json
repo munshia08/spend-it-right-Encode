@@ -1,0 +1,140 @@
+{
+  "as_of_date": "2018-04-25",
+  "budget_inr_simulated": 1000000,
+  "max_creators_cap": 8,
+  "note": "Compares capped 3-agent plan (max 8 creators, realistic campaign management) against top-followed reach proxy (pre-test median views; true subscriber counts absent in INvideos.csv). Fees are SIMULATED.",
+  "capped_3agent_plan": {
+    "creators_picked": 8,
+    "total_posts_booked": 11,
+    "posts_realized_in_test": 9,
+    "spent_inr_simulated": 850000,
+    "total_realized_views": 22116237,
+    "total_realized_engagement": 621094,
+    "realized_cpm_inr_simulated": 38.43,
+    "details": [
+      {
+        "creator_id": "Creator_411",
+        "posts_booked": 1,
+        "posts_realized_in_test": 1,
+        "fee_spent_inr": 350000,
+        "pred_p50_views": 7165076,
+        "realized_views": 7461268,
+        "realized_engagement": 464833,
+        "conflict_type": "strong_creator_cooling_trend"
+      },
+      {
+        "creator_id": "Creator_396",
+        "posts_booked": 1,
+        "posts_realized_in_test": 1,
+        "fee_spent_inr": 350000,
+        "pred_p50_views": 9145090,
+        "realized_views": 13103833,
+        "realized_engagement": 134635,
+        "conflict_type": "high_upside_wide_interval"
+      },
+      {
+        "creator_id": "Creator_671",
+        "posts_booked": 2,
+        "posts_realized_in_test": 2,
+        "fee_spent_inr": 40000,
+        "pred_p50_views": 453170,
+        "realized_views": 313804,
+        "realized_engagement": 14735,
+        "conflict_type": "aligned"
+      },
+      {
+        "creator_id": "Creator_470",
+        "posts_booked": 2,
+        "posts_realized_in_test": 0,
+        "fee_spent_inr": 30000,
+        "realized_views": 0,
+        "note": "No post published during test window"
+      },
+      {
+        "creator_id": "Creator_280",
+        "posts_booked": 2,
+        "posts_realized_in_test": 2,
+        "fee_spent_inr": 30000,
+        "pred_p50_views": 421176,
+        "realized_views": 723432,
+        "realized_engagement": 2676,
+        "conflict_type": "aligned"
+      },
+      {
+        "creator_id": "Creator_674",
+        "posts_booked": 1,
+        "posts_realized_in_test": 1,
+        "fee_spent_inr": 20000,
+        "pred_p50_views": 251209,
+        "realized_views": 275930,
+        "realized_engagement": 506,
+        "conflict_type": "aligned"
+      },
+      {
+        "creator_id": "Creator_316",
+        "posts_booked": 1,
+        "posts_realized_in_test": 1,
+        "fee_spent_inr": 15000,
+        "pred_p50_views": 217377,
+        "realized_views": 153251,
+        "realized_engagement": 577,
+        "conflict_type": "aligned"
+      },
+      {
+        "creator_id": "Creator_149",
+        "posts_booked": 1,
+        "posts_realized_in_test": 1,
+        "fee_spent_inr": 15000,
+        "pred_p50_views": 158948,
+        "realized_views": 84719,
+        "realized_engagement": 3132,
+        "conflict_type": "aligned"
+      }
+    ]
+  },
+  "top_followed_proxy_plan": {
+    "creators_picked": 3,
+    "spent_inr_simulated": 1000000,
+    "total_realized_views": 35776316,
+    "total_realized_engagement": 755289,
+    "realized_cpm_inr_simulated": 27.95,
+    "picks": [
+      {
+        "creator_id": "Creator_558",
+        "fee_inr": 350000,
+        "realized_views": 11873989,
+        "realized_engagement": 227863
+      },
+      {
+        "creator_id": "Creator_304",
+        "fee_inr": 350000,
+        "realized_views": 13275050,
+        "realized_engagement": 461952
+      },
+      {
+        "creator_id": "Creator_376",
+        "fee_inr": 300000,
+        "realized_views": 10627277,
+        "realized_engagement": 65474
+      }
+    ]
+  },
+  "comparison": {
+    "views_diff_vs_proxy": -13660079,
+    "views_lift_pct_vs_proxy": -38.18,
+    "engagement_diff_vs_proxy": -134195,
+    "cpm_delta_inr_simulated": 10.48,
+    "beat_proxy_on_views": false
+  },
+  "sample_sunscreen_plan_summary": {
+    "creators_selected": 8,
+    "total_posts_booked": 8,
+    "spent_inr_simulated": 915000,
+    "expected_p50_views": 18938170,
+    "expected_p10_views": 3415075,
+    "expected_p90_views": 30922152,
+    "disagreements_settled": 375,
+    "watchlist_count": 5,
+    "grounding_status": "deterministic_template"
+  }
+}
