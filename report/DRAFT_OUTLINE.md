@@ -1,8 +1,8 @@
 # Draft Report Outline (≤ 5 Pages) & 2-Minute Demo Script
 
 > **Project:** Spend It Right — EnCode (UDGAM '27 × Live2.ai)  
-> **Source of truth:** All numbers below are copied verbatim from [artifacts/validation_report.json](../artifacts/validation_report.json), [artifacts/day2_backtest.json](../artifacts/day2_backtest.json), and verified API runs on **2026-12-29**.  
-> **Reminder before finalizing PDF:** Replace `Baseline B` with live Gemini numbers if a teammate runs `evaluate.py` with `GEMINI_API_KEY` set; keep all creator IDs strictly anonymized (`Creator_XXX`) and all ₹ fees labeled **SIMULATED**.
+> **Source of truth:** All numbers below are copied verbatim from [artifacts/validation_report.json](../artifacts/validation_report.json), [artifacts/day2_backtest.json](../artifacts/day2_backtest.json), [artifacts/fee_sensitivity_backtest.json](../artifacts/fee_sensitivity_backtest.json), and verified API runs on **2026-12-29**.  
+> **Reminder before finalizing PDF:** Baseline B uses the live Groq/OpenAI-compatible provider when configured; the evaluator caches each post and paces live calls for the free-tier rate limit. Keep all creator IDs strictly anonymized (`Creator_XXX`) and all ₹ fees labeled **SIMULATED**.
 
 ---
 
@@ -63,9 +63,9 @@
 | **Baseline A: Creator last-5 avg** | Full test (`n = 2,972`) | 0.5998 | 0.8340 | 53.21% | 0.7606 |
 | *Delta (Model − Baseline A)* | Full test | **-0.0182** | **-0.0398** | **-0.96 pp** | **+0.0191** |
 | **Influencer Intel (LightGBM p50)** | LLM sample (`n = 40`) | **0.6000** | — | **55.67%** | **0.7951** |
-| **Baseline B: Offline fallback*** | LLM sample (`n = 40`) | 0.6204 | — | 56.20% | 0.7788 |
+| **Baseline B: Mixed live/fallback*** | LLM sample (`n = 40`) | 0.6584 | — | 58.94% | 0.7243 |
 
-*\*Note: `GEMINI_API_KEY` was unset during run (`mode = offline_fallback_no_api_key`). Re-run `backend/ml/evaluate.py` with `GEMINI_API_KEY` set in `.env` to record live Gemini Baseline B numbers before final PDF export.*
+*\*Note: The live Groq run completed with 2 live estimates and 38 deterministic fallback estimates due provider/rate-limit response limits. `artifacts/baseline_b_cache.json` preserves per-post results for re-runs.*
 
 #### Check 3 — 80% Confidence Interval Calibration
 | Method | Empirical Coverage (Target 80%) | Median `p90 / p10` Width | Pinball `p10` / `p50` / `p90` |
@@ -88,6 +88,13 @@
 | **Day 1 Uncapped** | Top-followed proxy | 5 (5) | ₹10,00,000 | 1,92,98,146 | 3,92,170 | ₹51.82 |
 | **Day 2 Capped** *(`max_creators=8`, post cap)* | 3-Agent Optimizer | 8 (11 booked / 9 realized) | ₹8,50,000 | 2,21,16,237 *(-38.18%)* | 6,21,094 | ₹38.43 |
 | **Day 2 Capped** | Top-followed proxy | 3 (3) | ₹10,00,000 | **3,57,76,316** | **7,55,289** | **₹27.95** |
+
+#### Fee-sensitivity table
+| Mega-creator fee scenario | Capped 3-agent realized views | Top-followed proxy realized views | 3-agent minus proxy |
+|---|---:|---:|---:|
+| ₹3,50,000 ceiling | 2,21,16,237 | 3,57,76,316 | -1,36,60,079 |
+| ₹7,00,000 ceiling | 2,21,16,237 | 3,57,76,316 | -1,36,60,079 |
+| Uncapped CPM-proportional (₹50 CPM) | 2,21,16,237 | 1,62,26,909 | +58,89,328 |
 
 ### Page 5 — Honest Failures, Limits & Product Walkthrough
 - **Where the model fails honestly:**

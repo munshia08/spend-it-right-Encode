@@ -1,0 +1,46 @@
+{
+  "as_of_date": "2018-04-25",
+  "budget_inr_simulated": 1000000,
+  "pricing_note": "The first two rows cap simulated mega-creator fees. The uncapped row uses pre-test median views at \u20b950 CPM, proportional and uncapped.",
+  "rows": [
+    {
+      "scenario": "\u20b93,50,000 fee ceiling",
+      "three_agent_spend_inr": 820000,
+      "three_agent_realized_views": 22116237,
+      "three_agent_realized_engagement": 621094,
+      "three_agent_realized_cpm": 37.08,
+      "top_followed_proxy_spend_inr": 1000000,
+      "top_followed_proxy_realized_views": 35776316,
+      "top_followed_proxy_realized_engagement": 755289,
+      "top_followed_proxy_realized_cpm": 27.95,
+      "views_delta": -13660079,
+      "cpm_delta": 9.13
+    },
+    {
+      "scenario": "\u20b97,00,000 fee ceiling",
+      "three_agent_spend_inr": 820000,
+      "three_agent_realized_views": 22116237,
+      "three_agent_realized_engagement": 621094,
+      "three_agent_realized_cpm": 37.08,
+      "top_followed_proxy_spend_inr": 1000000,
+      "top_followed_proxy_realized_views": 35776316,
+      "top_followed_proxy_realized_engagement": 755289,
+      "top_followed_proxy_realized_cpm": 27.95,
+      "views_delta": -13660079,
+      "cpm_delta": 9.13
+    },
+    {
+      "scenario": "Uncapped CPM-proportional",
+      "three_agent_spend_inr": 783256,
+      "three_agent_realized_views": 22116237,
+      "three_agent_realized_engagement": 621094,
+      "three_agent_realized_cpm": 35.42,
+      "top_followed_proxy_spend_inr": 999990,
+      "top_followed_proxy_realized_views": 16226909,
+      "top_followed_proxy_realized_engagement": 252374,
+      "top_followed_proxy_realized_cpm": 61.63,
+      "views_delta": 5889328,
+      "cpm_delta": -26.21
+    }
+  ]
+}

@@ -57,6 +57,7 @@ cp .env.example .env
 
 Open **http://127.0.0.1:8000** in your browser.  
 Click **Model checks** in the top bar to inspect all 4 required validation checks live from `artifacts/validation_report.json`.
+The UI also asks for one clarification only when the brief lacks product/category, audience, or objective. Specific briefs jump directly to a plan.
 
 ---
 
@@ -86,7 +87,10 @@ Click **Model checks** in the top bar to inspect all 4 required validation check
 # 5. Run Day 2 capped 3-agent optimizer backtest (max_creators=8)
 .venv/bin/python backend/ml/backtest_day2.py
 
-# 6. Run automated verification suite (anonymization, leakage, coupling, grounding, API)
+# 6. Run fee-sensitivity backtest (₹350k, ₹700k, uncapped proportional)
+.venv/bin/python backend/ml/fee_sensitivity.py
+
+# 7. Run automated verification suite (anonymization, leakage, coupling, grounding, clarifier, memo, API)
 .venv/bin/pytest -v backend/tests/
 ```
 
@@ -105,11 +109,13 @@ Click **Model checks** in the top bar to inspect all 4 required validation check
 
 ## Validation Snapshot (Held-Out Later Posts, `n = 2,972`)
 - **Check 1 (Temporal split, `2018-04-25 → 2018-06-13`):** `MAE(log) = 0.5816`, `RMSE(log) = 0.7942`, `sMAPE = 52.25%`, `Spearman r = 0.7797`.
-- **Check 2 (Baselines):** Beats creator's last-5 average on every metric (`MAE(log) 0.5816` vs `0.5998`, `Spearman 0.7797` vs `0.7606`). Baseline B (`n = 40`) runs live Gemini when `GEMINI_API_KEY` is set; currently logged as `offline_fallback_no_api_key` (`MAE(log) 0.6000` vs `0.6204`).
+- **Check 2 (Baselines):** Beats creator's last-5 average on every metric (`MAE(log) 0.5816` vs `0.5998`, `Spearman 0.7797` vs `0.7606`). Baseline B (`n = 40`) is live Groq/OpenAI-compatible when the provider responds; the latest run mixed 2 live estimates with 38 deterministic fallbacks and is saved honestly in `validation_report.json`.
 - **Check 3 (80% interval calibration):** Raw LightGBM `73.96%` → **Temporal CQR `79.44%`** (`15+` prior posts hit `80.0%`; cold-start `0` posts lags at `64.7%`).
 - **Check 4 (₹10,00,000 backtest, SIMULATED fees, reach proxy):**
   - *Day 1 uncapped (1 post/creator):* Model `+19.97%` views (`2,31,51,396` vs `1,92,98,146`), CPM `₹42.76` vs `₹51.82`.
   - *Day 2 capped (`max_creators = 8`, `11` posts, `₹8,50,000` spent):* `2,21,16,237` views (`CPM ₹38.43`) vs 3 mega-creator reach proxy (`3,57,76,316` views, `CPM ₹27.95`) — honest note: `₹3,50,000` mega-fee ceiling + 1 inactive creator caused the gap.
+- **Fee sensitivity:** A separate three-row backtest compares the capped 3-agent plan with the top-followed proxy at ₹3,50,000, ₹7,00,000, and uncapped CPM-proportional pricing.
+- **Clarifier & memo:** The API asks one short clarification for genuinely incomplete briefs, while specific briefs run directly. Approved plans can export an exact Markdown decision memo.
 
 Full draft tables and 2-minute demo script are in [report/DRAFT_OUTLINE.md](report/DRAFT_OUTLINE.md). Project history is tracked in [LOG.md](LOG.md).
 
@@ -124,9 +130,9 @@ Full draft tables and 2-minute demo script are in [report/DRAFT_OUTLINE.md](repo
 │   └── processed/          # Anonymized posts & simulated ₹ rate cards
 ├── backend/
 │   ├── requirements.txt
-│   ├── app/                # FastAPI, schemas, 3 agents, resolver, optimizer, grounding, Gemini
+│   ├── app/                # FastAPI, schemas, 3 agents, resolver, optimizer, grounding, Groq/Gemini
 │   ├── ml/                 # ingest_anonymize, simulate_prices, features, train, evaluate, backtest_day2
-│   └── tests/              # 7 pytest checks (0 warnings)
+│   └── tests/              # 9 pytest checks (0 warnings)
 ├── frontend/               # Zero-build static co-pilot UI (index.html + app.js)
 ├── artifacts/              # Saved LightGBM models, validation_report.json, day2_backtest.json
 └── report/DRAFT_OUTLINE.md # Exact numbers & 2-min demo script for final PDF & video

@@ -32,6 +32,10 @@
     approvedBanner: document.getElementById('approved-banner'),
     approvedDetail: document.getElementById('approved-detail'),
     unlockBtn: document.getElementById('unlock-btn'),
+    exportMemoBtn: document.getElementById('export-memo-btn'),
+    clarifierCard: document.getElementById('clarifier-card'),
+    clarifierQuestion: document.getElementById('clarifier-question'),
+    clarifierOptions: document.getElementById('clarifier-options'),
     groundingBadge: document.getElementById('grounding-badge'),
     executiveSummary: document.getElementById('executive-summary'),
     summaryStrip: document.getElementById('summary-strip'),
@@ -150,6 +154,31 @@
     if (label === 'high') return `<span class="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-medium text-stone-700">High confidence</span>`;
     if (label === 'moderate') return `<span class="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-medium text-stone-600">Moderate confidence</span>`;
     return `<span class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800">Low confidence (wide range)</span>`;
+  }
+
+  function verdictVerdictBlock(a) {
+    if (a.trust_status !== 'check_required'
+      && a.conflict_type !== 'high_upside_wide_interval'
+      && a.conflict_type !== 'manually_forced') return '';
+
+    const trendLine = a.trend_status === 'rising'
+      ? `rising ${a.trend_growth_pct >= 0 ? '+' : ''}${a.trend_growth_pct.toFixed(1)}%`
+      : `${a.trend_status} ${a.trend_growth_pct >= 0 ? '+' : ''}${a.trend_growth_pct.toFixed(1)}%`;
+    const intelLine = `${fmtNum(a.expected_p50_views)} p50 views · ${a.interval_width_ratio.toFixed(1)}x range`;
+    const auditLine = a.trust_status === 'check_required'
+      ? 'Audit check: worth checking before booking'
+      : 'Audit: no check required';
+    return `
+      <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50/55 px-3.5 py-2.5 text-xs">
+        <div class="font-semibold text-amber-950">Agent Verdict</div>
+        <div class="mt-1 text-stone-700">Trend Scout: ${esc(trendLine)}</div>
+        <div class="text-stone-700">Influencer Intel: ${esc(intelLine)}</div>
+        <div class="text-stone-700">Campaign Auditor: ${esc(auditLine)}</div>
+        <div class="mt-1.5 border-t border-amber-200 pt-1.5 font-medium text-amber-950">
+          Settled rule: ${esc(a.resolution_note)}
+        </div>
+      </div>
+    `;
   }
 
   function setLockedUI(isApproved) {
@@ -283,6 +312,7 @@
           </div>
 
           ${auditBlock}
+          ${verdictVerdictBlock(a)}
 
           <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-2.5 text-[11px]">
             <details class="text-muted">
@@ -339,6 +369,13 @@
                    </div>
                  </div>
                  <p class="mt-1.5 text-stone-700">${esc(w.reason_held)}</p>
+                 <div class="mt-2 rounded-lg border border-amber-200 bg-white/70 px-3 py-2">
+                   <div class="font-semibold text-amber-950">Agent Verdict</div>
+                   <div class="mt-0.5">Trend Scout: ${esc(w.trend_status)} (${w.trend_growth_pct >= 0 ? '+' : ''}${w.trend_growth_pct.toFixed(1)}%)</div>
+                   <div>Influencer Intel: ${fmtNum(w.pred_p50_views)} p50 views · sim fee ${fmtINR(w.fee_per_post_inr_simulated)}</div>
+                   <div>Campaign Auditor: worth checking before booking</div>
+                   <div class="mt-1 border-t border-amber-200 pt-1 font-medium text-amber-950">Settled rule: ${esc(w.reason_held)}</div>
+                 </div>
                </div>
              `).join('')}
            </div>
@@ -463,6 +500,25 @@
         throw new Error(err.detail || `Server returned ${res.status}`);
       }
       const plan = await res.json();
+      if (plan.needs_clarification) {
+        setView('goal');
+        els.clarifierCard.classList.remove('hidden');
+        els.clarifierQuestion.textContent = plan.question;
+        els.clarifierOptions.innerHTML = (plan.options || []).map((option) => `
+          <button type="button" class="clarifier-option rounded-full border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-950 transition hover:bg-amber-100">
+            ${esc(option)}
+          </button>
+        `).join('');
+        els.clarifierOptions.querySelectorAll('.clarifier-option').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            els.goalInput.value = btn.textContent.trim();
+            els.clarifierCard.classList.add('hidden');
+            generatePlan(btn.textContent.trim());
+          });
+        });
+        return;
+      }
+      els.clarifierCard.classList.add('hidden');
       state.initialBudgetINR = plan.intent.budget_inr;
       renderPlan(plan);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -537,6 +593,7 @@
       const c4m = v.check_4_budget_backtest_10L.influencer_intel_plan;
       const c4p = v.check_4_budget_backtest_10L.top_followed_proxy_plan;
       const d2 = v.day2_capped_optimizer_backtest;
+      const feeRows = v.fee_sensitivity_backtest?.rows || [];
 
       els.validationContent.innerHTML = `
         <div class="rounded-xl border border-stone-200 bg-stone-50 p-3.5">
@@ -558,6 +615,31 @@
           <div class="font-semibold text-ink mb-1">4. ₹10,00,000 backtests (SIMULATED fees · reach proxy)</div>
           <p><b>Day 1 uncapped (1 post/creator):</b> Model (${c4m.creators_picked} creators) <b>${fmtNum(c4m.total_realized_views)}</b> views (CPM ₹${c4m.realized_cpm_inr_simulated}) vs proxy (${c4p.creators_picked} creators) <b>${fmtNum(c4p.total_realized_views)}</b> views (CPM ₹${c4p.realized_cpm_inr_simulated}).</p>
           ${d2 ? `<p class="mt-1"><b>Day 2 capped (max 8 creators):</b> 3-Agent <b>${fmtNum(d2.capped_3agent_plan.total_realized_views)}</b> views (CPM ₹${d2.capped_3agent_plan.realized_cpm_inr_simulated}) vs proxy <b>${fmtNum(d2.top_followed_proxy_plan.total_realized_views)}</b> views (CPM ₹${d2.top_followed_proxy_plan.realized_cpm_inr_simulated}) — honest note: ₹350k mega-fee cap + 1 inactive creator caused the gap.</p>` : ''}
+          ${feeRows.length ? `
+            <div class="mt-3 overflow-x-auto">
+              <div class="mb-1.5 font-semibold text-ink">Fee-sensitivity backtest</div>
+              <table class="w-full min-w-[620px] border-collapse text-left text-[11px]">
+                <thead>
+                  <tr class="border-b border-stone-300 text-muted">
+                    <th class="py-1 pr-3">Pricing scenario</th>
+                    <th class="py-1 pr-3">Capped 3-agent</th>
+                    <th class="py-1 pr-3">Top-followed proxy</th>
+                    <th class="py-1">Views delta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${feeRows.map((r) => `
+                    <tr class="border-b border-stone-200">
+                      <td class="py-2 pr-3 font-medium text-ink">${esc(r.scenario)}</td>
+                      <td class="py-2 pr-3 tabular-nums">${fmtNum(r.three_agent_realized_views)} views · ₹${fmtNum(r.three_agent_spend_inr)} · CPM ₹${r.three_agent_realized_cpm}</td>
+                      <td class="py-2 pr-3 tabular-nums">${fmtNum(r.top_followed_proxy_realized_views)} views · ₹${fmtNum(r.top_followed_proxy_spend_inr)} · CPM ₹${r.top_followed_proxy_realized_cpm}</td>
+                      <td class="py-2 tabular-nums ${r.views_delta >= 0 ? 'text-emerald-800' : 'text-amber-800'}">${r.views_delta >= 0 ? '+' : ''}${fmtNum(r.views_delta)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
         </div>
         <div class="text-[11px] text-muted">
           Disclosures: YouTube India Trending snapshot survivorship bias · no true subscriber counts in CSV (reach proxy used) · median hours_to_snapshot 59.3h.
@@ -598,6 +680,32 @@
     if (!state.currentPlan) return;
     state.approvedAt = new Date().toLocaleString('en-IN');
     setLockedUI(true);
+  });
+
+  els.exportMemoBtn.addEventListener('click', async () => {
+    if (!state.currentPlan) return;
+    try {
+      const res = await fetch('/api/decision-memo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state.currentPlan),
+      });
+      if (!res.ok) throw new Error(`Server returned ${res.status}`);
+      const blob = await res.blob();
+      const disposition = res.headers.get('Content-Disposition') || '';
+      const match = disposition.match(/filename="([^"]+)"/);
+      const filename = match ? match[1] : `spend-it-right-${state.currentPlan.plan_id}.md`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      showError(`Could not export decision memo: ${err.message}`);
+    }
   });
 
   els.unlockBtn.addEventListener('click', () => {

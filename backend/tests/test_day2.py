@@ -132,3 +132,37 @@ def test_api_validation_endpoint() -> None:
     body = res.json()
     assert "check_1_temporal_split" in body
     assert "check_3_interval_calibration" in body
+
+
+def test_smart_clarifier_and_specific_brief() -> None:
+    vague = client.post("/api/plan", json={"goal": "We need a campaign"})
+    assert vague.status_code == 200
+    ambiguous = vague.json()
+    assert ambiguous["needs_clarification"] is True
+    assert isinstance(ambiguous["question"], str)
+    assert 1 <= len(ambiguous["options"]) <= 4
+
+    specific = client.post(
+        "/api/plan",
+        json={"goal": "We are launching a sunscreen for college students and we have ₹10,00,000"},
+    )
+    assert specific.status_code == 200
+    plan = specific.json()
+    assert "needs_clarification" not in plan
+    assert plan["totals"]["budget_inr_simulated"] == 1_000_000
+    assert len(plan["allocations"]) >= 1
+
+
+def test_decision_memo_export() -> None:
+    plan = get_orchestrator().create_plan(
+        "We are launching a sunscreen for college students and we have ₹10,00,000"
+    )
+    res = client.post("/api/decision-memo", json=plan.model_dump())
+    assert res.status_code == 200
+    assert res.headers["content-type"].startswith("text/markdown")
+    assert "attachment;" in res.headers["content-disposition"]
+    text = res.text
+    assert "# Spend It Right — Decision Memo" in text
+    assert "## Allocation" in text
+    assert "p10" in text and "p90" in text
+    assert "simulated" in text.lower()

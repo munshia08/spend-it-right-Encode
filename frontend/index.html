@@ -131,6 +131,10 @@
           </button>
         </div>
       </div>
+      <div id="clarifier-card" class="mt-4 hidden rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-sm text-amber-950">
+        <p id="clarifier-question" class="font-medium"></p>
+        <div id="clarifier-options" class="mt-3 flex flex-wrap gap-2"></div>
+      </div>
     </section>
 
     <!-- Loading Overlay (inside main flow) -->
@@ -173,13 +177,22 @@
             <p class="text-sm font-semibold text-emerald-900">Plan approved and locked</p>
             <p id="approved-detail" class="mt-0.5 text-xs text-emerald-800"></p>
           </div>
-          <button
-            id="unlock-btn"
-            type="button"
-            class="rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-medium text-emerald-900 transition hover:bg-emerald-100/60"
-          >
-            Unlock to revise
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button
+              id="export-memo-btn"
+              type="button"
+              class="rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-medium text-emerald-900 transition hover:bg-emerald-100/60"
+            >
+              Export Decision Memo
+            </button>
+            <button
+              id="unlock-btn"
+              type="button"
+              class="rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-medium text-emerald-900 transition hover:bg-emerald-100/60"
+            >
+              Unlock to revise
+            </button>
+          </div>
         </div>
       </div>
 

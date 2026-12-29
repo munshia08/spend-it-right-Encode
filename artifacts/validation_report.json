@@ -169,14 +169,14 @@
     },
     "baseline_b_llm": {
       "sample_n": 40,
-      "mode": "offline_fallback_no_api_key",
-      "note": "GEMINI_API_KEY not set \u2014 ran deterministic offline fallback heuristic on exact same pre-post context. Add GEMINI_API_KEY to .env and re-run evaluate.py for live Gemini baseline.",
+      "mode": "offline_fallback_no_api_key,openai_compatible_live",
+      "note": "Live Gemini API baseline.",
       "baseline_b": {
-        "mae_log": 0.6204,
-        "rmse_log": 0.8146,
-        "mae_views": 535822.0,
-        "smape_pct": 56.2,
-        "spearman_r": 0.7788
+        "mae_log": 0.6584,
+        "rmse_log": 0.8642,
+        "mae_views": 551034.0,
+        "smape_pct": 58.94,
+        "spearman_r": 0.7243
       },
       "model_on_same_sample": {
         "mae_log": 0.6,

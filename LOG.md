@@ -8,7 +8,21 @@
 ## Current Status Snapshot
 - **Last Updated:** 2026-12-29
 - **Phase:** Day 4 Complete — MVP Ready for Teammate Review & Final PDF/Video Production
-- **Overall Progress:** End-to-end prototype complete (data pipeline, trained LightGBM quantile + CQR model, 3 agents, conflict resolver, polished budget optimizer, strict numeric grounding guard, static co-pilot web UI, `README.md`, `report/DRAFT_OUTLINE.md`). **`7/7` pytest passed with zero warnings.**
+- **Overall Progress:** End-to-end prototype complete (data pipeline, trained LightGBM quantile + CQR model, 3 agents, conflict resolver, polished budget optimizer, strict numeric grounding guard, static co-pilot web UI, `README.md`, `report/DRAFT_OUTLINE.md`). **`9/9` pytest passed with zero warnings.**
+
+---
+
+## Entry — 2026-12-29 (Final Polish: Baseline B, Clarifier, Verdicts & Memo)
+
+### Decisions Made & Fixes Applied
+- **Baseline B pacing and caching:** `backend/ml/evaluate.py` now prints `[1/40]`–`[40/40]` progress, sleeps roughly `6.5` seconds between live Groq calls, and caches each post in `artifacts/baseline_b_cache.json` so re-runs avoid redundant quota use.
+- **Baseline B live result:** The provider-backed run completed with 2 live Groq estimates and 38 deterministic fallbacks, recorded as a mixed result (`MAE(log) 0.6584`, `Spearman 0.7243`) rather than overstating it as fully live.
+- **Live LLM prompt:** Baseline B uses the configured Groq/OpenAI-compatible provider with a minimal valid-JSON prompt and deterministic fallback if the provider is unavailable.
+- **Smart clarification:** `POST /api/plan` now returns `needs_clarification=true`, one question, and quick-reply chips only for genuinely incomplete briefs. The ₹10,00,000 sunscreen brief continues directly to the plan.
+- **Agent Verdict cards:** Flagged, trial, forced, and watchlist creators show three agent lines plus the exact deterministic resolution rule.
+- **Decision Memo:** Approval exposes an Export Decision Memo button backed by `POST /api/decision-memo`, downloading allocated spend, p10/p50/p90 forecast, risks, watchlist items, and simulated-data disclosure.
+- **Fee sensitivity:** Added `backend/ml/fee_sensitivity.py` and `artifacts/fee_sensitivity_backtest.json` with ₹3,50,000, ₹7,00,000, and uncapped CPM-proportional scenarios; the Model checks table and report outline include the three rows.
+- **Tests:** Added focused clarifier and decision-memo export coverage.
 
 ---
 

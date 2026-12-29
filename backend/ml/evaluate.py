@@ -14,8 +14,10 @@ Checks executed on strictly held-out later posts (temporal test split):
 from __future__ import annotations
 
 import json
+import hashlib
 import pickle
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -273,7 +275,13 @@ def run() -> None:
     llm_sample = test_df.sample(n=sample_n, random_state=SEED).copy()
     llm_preds_log = []
     modes_seen = set()
-    for row in llm_sample.itertuples(index=False):
+    cache_path = VALIDATION_REPORT_PATH.parent / "baseline_b_cache.json"
+    cache: dict[str, Any] = {}
+    if cache_path.exists():
+        with open(cache_path, "r", encoding="utf-8") as f:
+            cache = json.load(f)
+
+    for idx, row in enumerate(llm_sample.itertuples(index=False), start=1):
         ctx = {
             "creator_id": row.creator_id,
             "category": row.category_name,
@@ -284,9 +292,39 @@ def run() -> None:
             "category_30d_avg_views": None if np.isnan(row.cat_prior_log_views_mean_30d) else int(round(np.expm1(row.cat_prior_log_views_mean_30d))),
             "title": row.title,
         }
-        pred_v, mode_used = llm.estimate_post_views(ctx, global_train_med_views)
+        cache_key = hashlib.sha256(
+            json.dumps(ctx, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        ).hexdigest()
+
+        cached = cache.get(cache_key)
+        cached_mode = str(cached.get("mode", "")) if cached else ""
+        if (
+            cached
+            and llm.is_live
+            and cached_mode not in ("offline_fallback_no_api_key", "")
+            and isinstance(cached.get("predicted_views"), (int, float))
+        ):
+            pred_v = float(cached["predicted_views"])
+            mode_used = str(cached.get("mode", "cached_live_groq"))
+            print(f"[{idx}/{sample_n}] Cached Baseline B post {row.post_id} — no live API call")
+        else:
+            pred_v, mode_used = llm.estimate_post_views(ctx, global_train_med_views)
+            cache[cache_key] = {
+                "post_id": row.post_id,
+                "predicted_views": pred_v,
+                "mode": mode_used,
+                "context": ctx,
+            }
+            with open(cache_path, "w", encoding="utf-8") as f:
+                json.dump(cache, f, indent=2, ensure_ascii=False)
+            print(f"[{idx}/{sample_n}] Live Baseline B post {row.post_id} — paced at ~6.5s")
+            if idx < sample_n and llm.is_live:
+                time.sleep(6.5)
         modes_seen.add(mode_used)
         llm_preds_log.append(np.log1p(pred_v))
+
+    with open(cache_path, "w", encoding="utf-8") as f:
+        json.dump(cache, f, indent=2, ensure_ascii=False)
 
     llm_preds_log_arr = np.array(llm_preds_log, dtype=np.float64)
     llm_y_true = llm_sample["target_log_views"].to_numpy(dtype=np.float64)

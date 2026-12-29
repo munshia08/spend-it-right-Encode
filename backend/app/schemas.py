@@ -172,6 +172,14 @@ class PlanRequest(BaseModel):
     as_of_date: str | None = None
 
 
+class ClarificationResponse(BaseModel):
+    needs_clarification: Literal[True] = True
+    question: str
+    missing_aspects: list[str]
+    options: list[str]
+    original_goal: str
+
+
 class ReviseRequest(BaseModel):
     current_intent: CampaignIntent
     message: str = Field(..., min_length=2, max_length=600)
